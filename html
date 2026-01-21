@@ -59,14 +59,14 @@
 
 <div class="container">
   <h2>Enter Lookup Name</h2>
-  <input type="text" id="username" placeholder="Your name">
+  <input type="text" id="username" placeholder="Lookup Name">
   <button onclick="redirectUser()">Go</button>
 
   <div class="icon-buttons">
     <button class="phone" onclick="window.open('https://docs.google.com/spreadsheets/d/1NcgqTRT7W1HWfhqM_Qz3HNx9lhUEmZb8e3toBkdJqEk/edit', '_blank')">
       📞
     </button>
-    <button class="calendar" onclick="window.open('https://docs.google.com/spreadsheets/d/1-zQUE7w2bfvR_k1pU_NK_dAHgQ4F79wN62sr8rzYFfI/edit', '_blank')">
+    <button class="calendar" onclick="window.open('https://docs.google.com/spreadsheets/d/1aZ5W9zvQJa-_ZxPsg0kvVMcHx4fAkqogHL_IzBkkU4c/edit', '_blank')">
       📅
     </button>
   </div>
@@ -74,7 +74,7 @@
 
 <script>
   const SHEET_ID = "1u32zWD5_Nr7vuC5Fb0Cc9Ma3cCV1XHetKgIMWMeeOYQ";
-  const CSV_URL = `https://docs.google.com/spreadsheets/d/${1u32zWD5_Nr7vuC5Fb0Cc9Ma3cCV1XHetKgIMWMeeOYQ}/gviz/tq?tqx=out:csv`;
+  const CSV_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv`;
 
   let nameMap = {};
 
