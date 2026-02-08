@@ -52,55 +52,56 @@
 </div>
 
 <script>
-  const SHEET_ID = "1u32zWD5_Nr7vuC5Fb0Cc9Ma3cCV1XHetKgIMWMeeOYQ";
-  const CSV_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv`;
+  const SHEET_ID = "PUT_YOUR_SHEET_ID_HERE";
+  const GID = "0"; // usually 0 for first sheet
+
+  const URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?gid=${GID}`;
 
   const nameMap = {};
   const datalist = document.getElementById("nameList");
   const goBtn = document.getElementById("goBtn");
 
-  fetch(CSV_URL)
+  fetch(URL)
     .then(res => res.text())
-    .then(csv => {
-      const lines = csv
-        .split("\n")
-        .map(l => l.trim())
-        .filter(Boolean);
+    .then(text => {
+      // Google wraps JSON in a function call
+      const json = JSON.parse(
+        text.substring(
+          text.indexOf("{"),
+          text.lastIndexOf("}") + 1
+        )
+      );
 
-      for (let i = 1; i < lines.length; i++) {
-        const match = lines[i].match(/^"?(.*?)"?,"?(.*?)"?$/);
-        if (!match) continue;
+      const rows = json.table.rows;
 
-        const name = match[1].trim();
-        const link = match[2].trim();
+      rows.forEach(row => {
+        const name = row.c[0]?.v;
+        const link = row.c[1]?.v;
+        if (!name || !link) return;
 
-        if (name && link) {
-          nameMap[name.toLowerCase()] = link;
+        nameMap[name.toLowerCase()] = link;
 
-          const option = document.createElement("option");
-          option.value = name;
-          datalist.appendChild(option);
-        }
-      }
+        const option = document.createElement("option");
+        option.value = name;
+        datalist.appendChild(option);
+      });
 
       goBtn.disabled = false;
       goBtn.textContent = "Go";
     })
-    .catch(() => {
+    .catch(err => {
+      console.error("Load failed:", err);
       goBtn.textContent = "Error loading data";
     });
 
   function redirectUser() {
-    const input = document.getElementById("username").value.trim().toLowerCase();
-
-    if (!nameMap[input]) {
+    const name = document.getElementById("username").value.trim().toLowerCase();
+    if (!nameMap[name]) {
       alert("Please select a name from the list.");
       return;
     }
-
-    window.location.href = nameMap[input];
+    window.location.href = nameMap[name];
   }
 </script>
-
 </body>
 </html>
