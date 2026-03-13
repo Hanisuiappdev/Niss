@@ -13,12 +13,12 @@
       height: 100vh;
     }
     .container {
-      background: #ffffff;
+      background: white;
       padding: 25px 35px;
       border-radius: 12px;
       box-shadow: 0 4px 12px rgba(0,0,0,0.2);
-      text-align: center;
       width: 320px;
+      text-align: center;
     }
     input, button {
       width: 100%;
@@ -34,73 +34,74 @@
       border: none;
       cursor: pointer;
     }
-    button:hover {
-      background: #357ae8;
-    }
-    .icon-buttons {
-      display: flex;
-      gap: 10px;
-      margin-top: 20px;
-    }
-    .icon-buttons button {
-      flex: 1;
-      font-size: 18px;
-    }
-    .phone {
-      background: #34a853;
-    }
-    .calendar {
-      background: #fbbc05;
-      color: #000;
+    button:disabled {
+      background: #aaa;
+      cursor: not-allowed;
     }
   </style>
 </head>
 <body>
 
 <div class="container">
-  <h2>Enter Lookup Name</h2>
-  <input type="text" id="username" placeholder="Lookup Name">
-  <button onclick="redirectUser()">Go</button>
+  <h2>Select Your Name</h2>
 
-  <div class="icon-buttons">
-    <button class="phone" onclick="window.open('https://docs.google.com/spreadsheets/d/1NcgqTRT7W1HWfhqM_Qz3HNx9lhUEmZb8e3toBkdJqEk/edit', '_blank')">
-      📞
-    </button>
-    <button class="calendar" onclick="window.open('https://docs.google.com/spreadsheets/d/1aZ5W9zvQJa-_ZxPsg0kvVMcHx4fAkqogHL_IzBkkU4c/edit', '_blank')">
-      📅
-    </button>
-  </div>
+  <input list="nameList" id="username" placeholder="Start typing your name">
+  <datalist id="nameList"></datalist>
+
+  <button id="goBtn" onclick="redirectUser()" disabled>Loading…</button>
 </div>
 
 <script>
   const SHEET_ID = "1u32zWD5_Nr7vuC5Fb0Cc9Ma3cCV1XHetKgIMWMeeOYQ";
-  const CSV_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv`;
+  const GID = "0"; // usually 0 for first sheet
 
-  let nameMap = {};
+  const URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?gid=${GID}`;
 
-  fetch(CSV_URL)
-    .then(response => response.text())
-    .then(csv => {
-      const rows = csv.split("\n").slice(1);
+  const nameMap = {};
+  const datalist = document.getElementById("nameList");
+  const goBtn = document.getElementById("goBtn");
+
+  fetch(URL)
+    .then(res => res.text())
+    .then(text => {
+      // Google wraps JSON in a function call
+      const json = JSON.parse(
+        text.substring(
+          text.indexOf("{"),
+          text.lastIndexOf("}") + 1
+        )
+      );
+
+      const rows = json.table.rows;
+
       rows.forEach(row => {
-        const [name, link] = row.split(",").map(cell =>
-          cell.replace(/^"|"$/g, "").trim()
-        );
-        if (name && link) {
-          nameMap[name.toLowerCase()] = link;
-        }
+        const name = row.c[0]?.v;
+        const link = row.c[1]?.v;
+        if (!name || !link) return;
+
+        nameMap[name.toLowerCase()] = link;
+
+        const option = document.createElement("option");
+        option.value = name;
+        datalist.appendChild(option);
       });
+
+      goBtn.disabled = false;
+      goBtn.textContent = "Go";
+    })
+    .catch(err => {
+      console.error("Load failed:", err);
+      goBtn.textContent = "Error loading data";
     });
 
   function redirectUser() {
     const name = document.getElementById("username").value.trim().toLowerCase();
-    if (nameMap[name]) {
-      window.location.href = nameMap[name];
-    } else {
-      alert("Name not found.");
+    if (!nameMap[name]) {
+      alert("Please select a name from the list.");
+      return;
     }
+    window.location.href = nameMap[name];
   }
 </script>
-
 </body>
 </html>
